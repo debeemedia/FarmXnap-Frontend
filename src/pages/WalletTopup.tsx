@@ -1,32 +1,12 @@
 import { Button } from "../components/Button";
 import { ErrorMessage } from "../components/ErrorMessage";
 import styles from "./WalletTopup.module.css";
-import { apiFetch, is4xxApiError } from "../services/api";
-import { useQuery } from "@tanstack/react-query";
-import { QUERY_KEYS } from "../constants/queryKeys";
-import type { ApiLink } from "../types/common";
+import { formatPrice } from "../utils/helpers";
+import { useGetWalletBalance } from "../hooks/useGetWalletBalance";
 
 export function WalletTopup() {
-  const { data: walletBalanceDetails, error: viewBalanceError } = useQuery({
-    queryKey: [QUERY_KEYS.WALLET_BALANCE],
-    queryFn: async () => {
-      const response = await apiFetch<ViewWalletBalanceResponse>(
-        "/wallets/me",
-        {
-          method: "GET",
-          requiresAuth: true,
-        },
-      );
-
-      return response.data;
-    },
-    retry: (failureCount, error) => {
-      if (is4xxApiError(error)) {
-        return false;
-      }
-      return failureCount < 3;
-    },
-  });
+  const { walletBalanceDetails, viewBalanceError, isPending } =
+    useGetWalletBalance();
 
   return (
     <section className={styles.container} aria-label="Wallet top up">
@@ -43,18 +23,21 @@ export function WalletTopup() {
         <div className={styles.balanceRow}>
           <span className={styles.balanceLabel}>Available balance</span>
           <strong className={styles.balanceAmount}>
-            {walletBalanceDetails
-              ? `₦${walletBalanceDetails.available_balance}`
-              : "N/A"}
+            {isPending
+              ? "..."
+              : walletBalanceDetails
+                ? formatPrice(
+                    isPending ? "..." : walletBalanceDetails.available_balance,
+                  )
+                : "N/A"}
           </strong>
         </div>
         <hr className={styles.divider} />
         <div className={styles.balanceRow}>
           <span className={styles.balanceLabelMuted}>Locked balance</span>
           <span className={styles.balanceAmountMuted}>
-            {" "}
             {walletBalanceDetails
-              ? `₦${walletBalanceDetails.locked_balance}`
+              ? formatPrice(walletBalanceDetails.locked_balance)
               : "N/A"}
           </span>
         </div>
@@ -98,15 +81,3 @@ export function WalletTopup() {
     </section>
   );
 }
-
-type ViewWalletBalanceResponse = {
-  message: string;
-  data: {
-    id: string;
-    currency: string;
-    balance: number;
-    locked_balance: number;
-    available_balance: number;
-    links: Record<string, ApiLink>;
-  };
-};
