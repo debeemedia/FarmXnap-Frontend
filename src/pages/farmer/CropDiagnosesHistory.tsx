@@ -9,6 +9,7 @@ import { formatDate } from "../../utils/helpers";
 import { useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "../../constants/queryKeys";
 import { ErrorMessage } from "../../components/ErrorMessage";
+import { DismissButton } from "../../components/layouts/LayoutControls";
 
 type CropScanHistory = Diagnosis & {
   id: string;
@@ -159,14 +160,7 @@ export function CropDiagnosesHistory() {
           }}
         >
           <div className={styles.modalHeader}>
-            <Button
-              type="button"
-              variant="text"
-              className={styles.modalCloseBtn}
-              onClick={() => setSelectedHistory(null)}
-            >
-              ✕
-            </Button>
+            <DismissButton onDismiss={() => setSelectedHistory(null)} />
           </div>
 
           <CropDiagnosisDetail
