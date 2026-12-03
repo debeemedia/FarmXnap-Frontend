@@ -62,9 +62,13 @@ export function formatDate(dateString: string): string {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
-      timeZoneName: "shortOffset"
+      timeZoneName: "shortOffset",
     }).format(new Date(dateString));
   } catch {
     return dateString;
   }
+}
+
+export function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }

@@ -117,27 +117,12 @@
   margin-bottom: var(--space-xs);
 }
 
-.modalCloseBtn {
-  text-decoration: none !important;
-  font-size: 1.25rem;
-  padding: 4px 8px;
-  color: var(--color-text-muted);
-}
-
-.modalCloseBtn:hover {
-  color: var(--color-text-main);
-  background-color: var(--color-secondary-bg-hover,);
-  border-radius: var(--radius-sm, 4px);
-}
-
-.modalCloseBtn,
 .refreshBtn {
   border: none;
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.modalCloseBtn:focus-visible,
 .refreshBtn:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;

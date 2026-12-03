@@ -10,6 +10,8 @@ import styles from "./FarmerDashboardLayout.module.css";
 import { APP_ROUTES } from "../../routes";
 import { useState } from "react";
 import { DismissButton, LogoutButton, TopUpButton } from "./LayoutControls";
+import { formatPrice } from "../../utils/helpers";
+import { useGetWalletBalance } from "../../hooks/useGetWalletBalance";
 
 function getNavLinkClass(baseClass: string, activeClass: string) {
   return ({ isActive }: { isActive: boolean }) =>
@@ -28,6 +30,9 @@ export function FarmerDashboardLayout() {
   // useEffect(() => {
   //   setSuccessMsg("Farmer registration successful!");
   // });
+
+  // Get wallet balance
+  const { walletBalanceDetails, isPending } = useGetWalletBalance();
 
   return (
     <div className={styles.shell}>
@@ -86,8 +91,13 @@ export function FarmerDashboardLayout() {
 
           <div className={styles.walletBadge}>
             <WalletIcon className={styles.walletIcon} />
-            {/* TODO: Update the wallet balance text */}
-            <span>₦12,450.00</span>
+            <span>
+              {isPending
+                ? "..."
+                : walletBalanceDetails
+                  ? formatPrice(walletBalanceDetails.available_balance)
+                  : "N/A"}
+            </span>
             {/* Header Top Up */}
             <TopUpButton to={APP_ROUTES.FARMER_DASHBOARD.WALLET} />
           </div>
