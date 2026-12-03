@@ -1,15 +1,109 @@
 import { Button } from "../components/Button";
 import { ErrorMessage } from "../components/ErrorMessage";
 import styles from "./WalletTopup.module.css";
-import { formatPrice } from "../utils/helpers";
+import { formatPrice, sleep } from "../utils/helpers";
 import { useGetWalletBalance } from "../hooks/useGetWalletBalance";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiFetch } from "../services/api";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ApiLink } from "../types/common";
 import { APP_ROUTES } from "../routes";
+import { DismissButton } from "../components/layouts/LayoutControls";
+import { QUERY_KEYS } from "../constants/queryKeys";
 
 export function WalletTopup() {
+  // On component mount, check if we were redirected from the payment provider checkout
+  const paymentRef = getPaymentReferenceFromUrl();
+
+  const [paymentStatusMessage, setPaymentStatusMessage] = useState<
+    string | null
+  >(null);
+
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!paymentRef) {
+      return;
+    }
+
+    let cancelled = false;
+
+    (async () => {
+      setPaymentStatusMessage("We are confirming your payment...");
+
+      const paymentVerificationEndpoint = `/wallets/topup/verify?reference=${paymentRef}`;
+
+      try {
+        let response = await apiFetch<WalletTopupVerificationResponse>(
+          paymentVerificationEndpoint,
+          { method: "GET", requiresAuth: true },
+        );
+
+        let attempts = 0;
+
+        while (attempts < 3 && response.data.status === "pending") {
+          attempts += 1;
+
+          await sleep(3000);
+
+          if (cancelled) {
+            return;
+          }
+
+          response = await apiFetch<WalletTopupVerificationResponse>(
+            paymentVerificationEndpoint,
+            { method: "GET", requiresAuth: true },
+          );
+        }
+
+        if (cancelled) {
+          return;
+        }
+
+        switch (response.data.status) {
+          case "completed":
+            setPaymentStatusMessage(
+              `Your payment of ${formatPrice(response.data.amount)} was successful.`,
+            );
+
+            queryClient.invalidateQueries({
+              queryKey: [QUERY_KEYS.WALLET_BALANCE],
+            });
+
+            break;
+
+          case "pending":
+            setPaymentStatusMessage(
+              "Your payment is currently being processed. Your balance will update automatically once confirmed.",
+            );
+            break;
+
+          default: // "failed"
+            setPaymentStatusMessage(
+              "Payment verification failed. Please contact support if you were charged.",
+            );
+            break;
+        }
+
+        clearPaymentReferenceFromUrl();
+      } catch {
+        if (cancelled) {
+          return;
+        }
+
+        clearPaymentReferenceFromUrl();
+
+        setPaymentStatusMessage(
+          "Payment verification failed. Please contact support if you were charged.",
+        );
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [paymentRef, queryClient]);
+
   const { walletBalanceDetails, viewBalanceError, isPending } =
     useGetWalletBalance();
 
@@ -23,7 +117,7 @@ export function WalletTopup() {
         {
           method: initializeTopupLink.method,
           body: JSON.stringify({
-            amount: Number(amount),
+            amount: amount.trim() === "" ? null : Number(amount),
             callback_url: `${window.location.origin}${APP_ROUTES.FARMER_DASHBOARD.WALLET}`,
           }),
           requiresAuth: true,
@@ -57,6 +151,16 @@ export function WalletTopup() {
         <h2 className={styles.title}>Top Up Wallet</h2>
         <p className={styles.subtitle}>Add funds to your balance</p>
       </header>
+
+      {paymentStatusMessage && (
+        <div className={styles.paymentStatusBanner}>
+          <span>{paymentStatusMessage}</span>
+          <DismissButton
+            className={styles.paymentStatusBannerCloseBtn}
+            onDismiss={() => setPaymentStatusMessage(null)}
+          />
+        </div>
+      )}
 
       <div className={styles.balanceCard}>
         {viewBalanceError && (
@@ -164,3 +268,31 @@ type WalletTopupInitializationResponse = {
     reference: string;
   };
 };
+
+type WalletTopupVerificationResponse = {
+  message: string;
+  data: {
+    status: "pending" | "completed" | "failed";
+    amount: number;
+  };
+};
+
+function getPaymentReferenceFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+
+  return params.get("reference") || params.get("trxref");
+}
+
+function clearPaymentReferenceFromUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("reference");
+  url.searchParams.delete("trxref");
+
+  console.log(url);
+
+  window.history.replaceState(
+    {},
+    "",
+    `${url.pathname}${url.search}${url.hash}`,
+  );
+}
