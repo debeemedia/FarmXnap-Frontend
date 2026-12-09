@@ -31,6 +31,9 @@ type LoginVerifyResponse = {
       role: UserRole;
       phone_number: string;
     };
+    profile: {
+      id: string;
+    };
   };
 };
 
@@ -115,7 +118,12 @@ export function Login() {
       const role = response.data.user.role;
 
       // Persist access token
-      login(response.data.token, role);
+      login({
+        token: response.data.token,
+        userRole: role,
+        userId: response.data.user.id,
+        profileId: response.data.profile.id,
+      });
 
       // Redirect user to dashboard depending on role
       if (role === UserRole.FARMER) {

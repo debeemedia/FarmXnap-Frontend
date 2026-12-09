@@ -22,6 +22,8 @@ export type ProfileRegistrationResponse = {
       id: string;
       role: UserRole;
     };
+    userProfile?: { id: string };
+    agroDealerProfile?: { id: string };
     links: Record<string, ApiLink>;
   };
 };

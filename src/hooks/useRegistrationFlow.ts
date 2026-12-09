@@ -98,8 +98,22 @@ export function useRegistrationFlow<T extends Record<string, string>>({
         },
       );
 
+      const profileId =
+        response.data.userProfile?.id ?? response.data.agroDealerProfile?.id;
+      if (!profileId) {
+        setError(
+          "Profile ID not provided by server. Please try requesting OTP again.",
+        );
+        return;
+      }
+
       // Persist access token
-      login(response.data.token, response.data.user.role);
+      login({
+        token: response.data.token,
+        userRole: response.data.user.role,
+        userId: response.data.user.id,
+        profileId,
+      });
 
       //  Handle navigation to dashboard on success
       navigate(dashboardRoute, {

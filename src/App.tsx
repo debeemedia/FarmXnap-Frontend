@@ -14,6 +14,7 @@ import { FarmerDashboardLayout } from "./components/layouts/FarmerDashboardLayou
 import { CropDiagnosis } from "./pages/farmer/CropDiagnosis";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WalletTopup } from "./pages/WalletTopup";
+import { FarmerProfile } from "./pages/farmer/FarmerProfile";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -67,7 +68,7 @@ export default function App() {
                 />
                 <Route
                   path={APP_ROUTES.FARMER_DASHBOARD.PROFILE}
-                  element={<Construction title="Profile Page" />}
+                  element={<FarmerProfile />}
                 />
               </Route>
             </Route>
