@@ -203,6 +203,7 @@ export function WalletTopup() {
           placeholder="Enter amount"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
+          disabled={mutation.isPending}
         />
 
         <div className={styles.presets} role="group" aria-label="Quick amounts">
@@ -210,6 +211,7 @@ export function WalletTopup() {
             type="button"
             className={styles.presetBtn}
             onClick={() => setAmount("1000")}
+            disabled={mutation.isPending}
           >
             ₦1,000
           </Button>
@@ -217,6 +219,7 @@ export function WalletTopup() {
             type="button"
             className={styles.presetBtn}
             onClick={() => setAmount("2500")}
+            disabled={mutation.isPending}
           >
             ₦2,500
           </Button>
@@ -224,6 +227,7 @@ export function WalletTopup() {
             type="button"
             className={styles.presetBtn}
             onClick={() => setAmount("5000")}
+            disabled={mutation.isPending}
           >
             ₦5,000
           </Button>
@@ -231,6 +235,7 @@ export function WalletTopup() {
             type="button"
             className={styles.presetBtn}
             onClick={() => setAmount("10000")}
+            disabled={mutation.isPending}
           >
             ₦10,000
           </Button>
