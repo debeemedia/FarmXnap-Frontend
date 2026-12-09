@@ -1,6 +1,8 @@
 export const STORAGE_KEYS = {
   FARMXNAP_TOKEN: "farmxnap_token",
   FARMXNAP_USER_ROLE: "farmxnap_user_role",
+  FARMXNAP_USER_ID: "farmxnap_user_id",
+  FARMXNAP_PROFILE_ID: "farmxnap_profile_id",
 } as const;
 
 export const LoginStep = {
