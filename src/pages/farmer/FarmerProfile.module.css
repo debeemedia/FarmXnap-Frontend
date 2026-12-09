@@ -1,0 +1,124 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+}
+
+.subtitle {
+  margin: var(--space-xs) 0 0 0;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.badge {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badgeVerified {
+  background-color: var(--color-soft-green-bg);
+  color: var(--color-soft-green-text);
+  border: 1px solid var(--color-soft-green-border);
+}
+
+.badgeUnverified {
+  background-color: var(--color-secondary-bg-hover);
+  color: var(--color-secondary-hover);
+  border: 1px solid var(--color-secondary-hover);
+}
+
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.fieldFull {
+  grid-column: 1 / -1;
+}
+
+.fieldLabel {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.fieldValue {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-main);
+}
+
+.fieldValueMuted {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.mobileLogoutSection {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mobileLogoutSection {
+    display: block;
+    margin-top: var(--space-sm);
+  }
+
+  .mobileLogoutBtn {
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-md);
+    background-color: var(--color-error-bg);
+    border: 1px solid var(--color-error-border);
+  }
+
+  .mobileLogoutBtn:hover {
+    background-color: var(--color-error-border);
+  }
+}
